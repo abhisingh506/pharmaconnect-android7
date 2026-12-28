@@ -1,0 +1,1923 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "MargWhatsapp B2B Partner API",
+    "version": "1.6",
+    "description": "Add distributors and their retailers from any ERP, keep items and stock up to date, and send outstanding reminders to a chemist's MargWhatsapp B2B chat. Guide: https://pharmaconnect.appslin.com/developers"
+  },
+  "servers": [
+    {
+      "url": "https://pharmaconnect.appslin.com/api/v1/partner"
+    }
+  ],
+  "security": [
+    {
+      "token": []
+    }
+  ],
+  "paths": {
+    "/me": {
+      "get": {
+        "summary": "Test the token",
+        "operationId": "getMe",
+        "responses": {
+          "200": {
+            "description": "The token works",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "business": {
+                      "type": "string"
+                    },
+                    "token": {
+                      "type": "string"
+                    },
+                    "details": {
+                      "$ref": "#/components/schemas/ErpDetails"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "code says what went wrong; detail can be shown to the user",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "summary": "Change the distributor's own ERP details",
+        "operationId": "updateMe",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ErpDetailsUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Saved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErpDetails"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "code says what went wrong; detail can be shown to the user",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "code says what went wrong; detail can be shown to the user",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "code says what went wrong; detail can be shown to the user",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/distributors": {
+      "post": {
+        "summary": "Add a distributor, with their retailers if you like",
+        "operationId": "addDistributor",
+        "security": [
+          {
+            "company": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DistributorRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Distributor"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Already there",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Distributor"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "code says what went wrong; detail can be shown to the user",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "code says what went wrong; detail can be shown to the user",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "code says what went wrong; detail can be shown to the user",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "code says what went wrong; detail can be shown to the user",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "code says what went wrong; detail can be shown to the user",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/distributors/{erpId}/token": {
+      "post": {
+        "summary": "New token for a distributor you added; the old one stops",
+        "operationId": "newDistributorToken",
+        "security": [
+          {
+            "company": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "erpId",
+            "in": "path",
+            "required": true,
+            "description": "Your number for the distributor",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "example": 1001
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DistributorToken"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "code says what went wrong; detail can be shown to the user",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "code says what went wrong; detail can be shown to the user",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "code says what went wrong; detail can be shown to the user",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "code says what went wrong; detail can be shown to the user",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/retailers": {
+      "post": {
+        "summary": "Add a retailer and link the party code",
+        "operationId": "addRetailer",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RetailerRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Retailer"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Already there",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Retailer"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "code says what went wrong; detail can be shown to the user",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "code says what went wrong; detail can be shown to the user",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "code says what went wrong; detail can be shown to the user",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "code says what went wrong; detail can be shown to the user",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "code says what went wrong; detail can be shown to the user",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "company": []
+          },
+          {
+            "token": []
+          }
+        ]
+      },
+      "get": {
+        "summary": "List linked retailers",
+        "operationId": "listRetailers",
+        "parameters": [
+          {
+            "name": "distributorErpId",
+            "in": "query",
+            "required": false,
+            "description": "With your ERP company key: the erpId you gave this distributor. Leave it out with the distributor's own token",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "partyCode",
+            "in": "query",
+            "required": false,
+            "description": "Only this one",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "required": false,
+            "description": "next from the page before",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "1 to 500, normally 100",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RetailerPage"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "code says what went wrong; detail can be shown to the user",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "code says what went wrong; detail can be shown to the user",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "company": []
+          },
+          {
+            "token": []
+          }
+        ]
+      },
+      "delete": {
+        "summary": "Remove the link of a party code",
+        "operationId": "unlinkRetailer",
+        "parameters": [
+          {
+            "name": "distributorErpId",
+            "in": "query",
+            "required": false,
+            "description": "With your ERP company key: the erpId you gave this distributor. Leave it out with the distributor's own token",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "partyCode",
+            "in": "query",
+            "required": true,
+            "description": "The code to unlink",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Done"
+          },
+          "401": {
+            "description": "code says what went wrong; detail can be shown to the user",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "code says what went wrong; detail can be shown to the user",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "code says what went wrong; detail can be shown to the user",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "company": []
+          },
+          {
+            "token": []
+          }
+        ]
+      }
+    },
+    "/retailers/batch": {
+      "post": {
+        "summary": "Add up to 100 retailers",
+        "operationId": "addRetailers",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RetailersRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RetailersResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "code says what went wrong; detail can be shown to the user",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "code says what went wrong; detail can be shown to the user",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "code says what went wrong; detail can be shown to the user",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "company": []
+          },
+          {
+            "token": []
+          }
+        ]
+      }
+    },
+    "/items": {
+      "post": {
+        "summary": "Add or change items, up to 1000",
+        "operationId": "saveItems",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ItemsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemsResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "code says what went wrong; detail can be shown to the user",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "code says what went wrong; detail can be shown to the user",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "code says what went wrong; detail can be shown to the user",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "code says what went wrong; detail can be shown to the user",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "summary": "List saved items",
+        "operationId": "listItems",
+        "parameters": [
+          {
+            "name": "erpId",
+            "in": "query",
+            "required": false,
+            "description": "Only this one",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "itemCode",
+            "in": "query",
+            "required": false,
+            "description": "Only the items with this code",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "required": false,
+            "description": "next from the page before",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "1 to 1000, normally 100",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemPage"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "code says what went wrong; detail can be shown to the user",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "code says what went wrong; detail can be shown to the user",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/stock": {
+      "post": {
+        "summary": "Set the stock in hand, up to 5000 items",
+        "operationId": "updateStock",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StockRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StockResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "code says what went wrong; detail can be shown to the user",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "code says what went wrong; detail can be shown to the user",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "code says what went wrong; detail can be shown to the user",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "code says what went wrong; detail can be shown to the user",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/reminders": {
+      "post": {
+        "summary": "Send an outstanding reminder",
+        "operationId": "sendReminder",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReminderRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Sent",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reminder"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Already sent with this requestId",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reminder"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "code says what went wrong; detail can be shown to the user",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "code says what went wrong; detail can be shown to the user",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "code says what went wrong; detail can be shown to the user",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "code says what went wrong; detail can be shown to the user",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "code says what went wrong; detail can be shown to the user",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "code says what went wrong; detail can be shown to the user",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "code says what went wrong; detail can be shown to the user",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/reminders/{id}": {
+      "get": {
+        "summary": "Was it delivered or read?",
+        "operationId": "getReminder",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reminder"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "code says what went wrong; detail can be shown to the user",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "code says what went wrong; detail can be shown to the user",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "token": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "pc_live_... of one distributor"
+      },
+      "company": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "pc_erp_... given to your company by MargWhatsapp B2B"
+      }
+    },
+    "schemas": {
+      "Reminder": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "requestId": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "sending",
+              "failed",
+              "sent",
+              "delivered",
+              "read"
+            ]
+          },
+          "duplicate": {
+            "type": "boolean"
+          },
+          "to": {
+            "type": "string"
+          },
+          "sentAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "Problem": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer"
+          },
+          "title": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
+          }
+        }
+      },
+      "ReminderRequest": {
+        "type": "object",
+        "required": [
+          "requestId",
+          "to",
+          "amountDue"
+        ],
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "to": {
+            "type": "object",
+            "required": [
+              "phone"
+            ],
+            "properties": {
+              "phone": {
+                "type": "string",
+                "example": "+919999900003"
+              },
+              "name": {
+                "type": "string",
+                "maxLength": 80
+              },
+              "gstin": {
+                "type": "string"
+              }
+            }
+          },
+          "asOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "amountDue": {
+            "type": "number",
+            "example": 48767.57
+          },
+          "ledgerBalance": {
+            "type": "number"
+          },
+          "billCount": {
+            "type": "integer"
+          },
+          "bills": {
+            "type": "array",
+            "maxItems": 500,
+            "items": {
+              "type": "object",
+              "required": [
+                "number"
+              ],
+              "properties": {
+                "number": {
+                  "type": "string",
+                  "maxLength": 40
+                },
+                "dueDate": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "amount": {
+                  "type": "number"
+                }
+              }
+            }
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "pdf": {
+            "type": "object",
+            "properties": {
+              "fileName": {
+                "type": "string"
+              },
+              "base64": {
+                "type": "string",
+                "format": "byte"
+              }
+            }
+          },
+          "previewUrl": {
+            "type": "string",
+            "example": "https://me9.in/r-oN86K"
+          },
+          "queryUrl": {
+            "type": "string"
+          },
+          "fields": {
+            "type": "object",
+            "maxProperties": 20,
+            "additionalProperties": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                {
+                  "type": "number"
+                }
+              ]
+            },
+            "example": {
+              "walletId": "658",
+              "partyCode": "Qk5TWQ=="
+            }
+          },
+          "template": {
+            "type": "string",
+            "enum": [
+              "standard",
+              "newoutfix",
+              "outfixbank1"
+            ],
+            "description": "Left out: the one the admin chose"
+          }
+        }
+      },
+      "Address": {
+        "type": "object",
+        "properties": {
+          "line1": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "city": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "state": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "pincode": {
+            "type": "string",
+            "example": "208001"
+          }
+        }
+      },
+      "RetailerRequest": {
+        "type": "object",
+        "required": [
+          "partyCode",
+          "name",
+          "phone"
+        ],
+        "properties": {
+          "distributorErpId": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647,
+            "description": "With your ERP company key: the erpId you gave this distributor. Leave it out with the distributor's own token"
+          },
+          "partyCode": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 2
+          },
+          "phone": {
+            "type": "string",
+            "example": "9822222222"
+          },
+          "ownerName": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "gstin": {
+            "type": "string"
+          },
+          "drugLicenseNo": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "address": {
+            "$ref": "#/components/schemas/Address"
+          },
+          "erpId": {
+            "type": "integer",
+            "format": "int32",
+            "example": 1001,
+            "minimum": 0
+          },
+          "erpLicenceNo": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0,
+            "example": 784512
+          },
+          "syncId": {
+            "type": "string",
+            "maxLength": 36
+          },
+          "branch": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "contactPerson": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "email": {
+            "type": "string",
+            "maxLength": 120,
+            "format": "email"
+          },
+          "businessType": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "lat": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90
+          },
+          "lng": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180
+          },
+          "paymentValidity": {
+            "type": "string",
+            "format": "date"
+          },
+          "isActive": {
+            "type": "boolean"
+          }
+        }
+      },
+      "RetailersRequest": {
+        "type": "object",
+        "required": [
+          "retailers"
+        ],
+        "properties": {
+          "distributorErpId": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647,
+            "description": "With your ERP company key: the erpId you gave this distributor. Leave it out with the distributor's own token"
+          },
+          "retailers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RetailerRequest"
+            },
+            "minItems": 1,
+            "maxItems": 100
+          }
+        }
+      },
+      "Retailer": {
+        "type": "object",
+        "properties": {
+          "partyCode": {
+            "type": "string"
+          },
+          "retailerId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "created": {
+            "type": "boolean"
+          },
+          "signedIn": {
+            "type": "boolean"
+          },
+          "inviteUrl": {
+            "type": "string",
+            "format": "uri"
+          },
+          "details": {
+            "$ref": "#/components/schemas/ErpDetails"
+          }
+        }
+      },
+      "RetailersResult": {
+        "type": "object",
+        "properties": {
+          "added": {
+            "type": "integer"
+          },
+          "failed": {
+            "type": "integer"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "row": {
+                  "type": "integer"
+                },
+                "partyCode": {
+                  "type": "string"
+                },
+                "ok": {
+                  "type": "boolean"
+                },
+                "retailer": {
+                  "$ref": "#/components/schemas/Retailer"
+                },
+                "code": {
+                  "type": "string"
+                },
+                "detail": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "RetailerPage": {
+        "type": "object",
+        "properties": {
+          "retailers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Retailer"
+            }
+          },
+          "next": {
+            "type": "string"
+          }
+        }
+      },
+      "DistributorRequest": {
+        "type": "object",
+        "required": [
+          "erpId",
+          "name",
+          "phone"
+        ],
+        "properties": {
+          "erpId": {
+            "type": "integer",
+            "format": "int32",
+            "example": 1001,
+            "minimum": 1
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 2
+          },
+          "phone": {
+            "type": "string",
+            "example": "9822222222"
+          },
+          "ownerName": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "gstin": {
+            "type": "string"
+          },
+          "drugLicenseNo": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "address": {
+            "$ref": "#/components/schemas/Address"
+          },
+          "retailers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RetailerRequest"
+            },
+            "maxItems": 100
+          },
+          "erpLicenceNo": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0,
+            "example": 784512
+          },
+          "syncId": {
+            "type": "string",
+            "maxLength": 36
+          },
+          "branch": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "contactPerson": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "email": {
+            "type": "string",
+            "maxLength": 120,
+            "format": "email"
+          },
+          "businessType": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "lat": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90
+          },
+          "lng": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180
+          },
+          "paymentValidity": {
+            "type": "string",
+            "format": "date"
+          },
+          "isActive": {
+            "type": "boolean"
+          }
+        }
+      },
+      "Distributor": {
+        "type": "object",
+        "properties": {
+          "erpId": {
+            "type": "integer",
+            "format": "int32",
+            "example": 1001,
+            "minimum": 1
+          },
+          "distributorId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "created": {
+            "type": "boolean"
+          },
+          "token": {
+            "type": "string",
+            "description": "Only when created is true"
+          },
+          "qrUrl": {
+            "type": "string",
+            "format": "uri"
+          },
+          "retailers": {
+            "$ref": "#/components/schemas/RetailersResult"
+          },
+          "details": {
+            "$ref": "#/components/schemas/ErpDetails"
+          }
+        }
+      },
+      "DistributorToken": {
+        "type": "object",
+        "properties": {
+          "erpId": {
+            "type": "integer",
+            "format": "int32",
+            "example": 1001,
+            "minimum": 1
+          },
+          "distributorId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "token": {
+            "type": "string"
+          }
+        }
+      },
+      "ErpDetailsUpdate": {
+        "type": "object",
+        "properties": {
+          "erpId": {
+            "type": "integer",
+            "format": "int32",
+            "example": 1001,
+            "minimum": 0
+          },
+          "address": {
+            "$ref": "#/components/schemas/Address"
+          },
+          "erpLicenceNo": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0,
+            "example": 784512
+          },
+          "syncId": {
+            "type": "string",
+            "maxLength": 36
+          },
+          "branch": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "contactPerson": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "email": {
+            "type": "string",
+            "maxLength": 120,
+            "format": "email"
+          },
+          "businessType": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "lat": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90
+          },
+          "lng": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180
+          },
+          "paymentValidity": {
+            "type": "string",
+            "format": "date"
+          },
+          "isActive": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ErpDetails": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "phone": {
+            "type": "string",
+            "maxLength": 16
+          },
+          "gstin": {
+            "type": "string",
+            "maxLength": 15
+          },
+          "drugLicenseNo": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "address": {
+            "$ref": "#/components/schemas/Address"
+          },
+          "erpId": {
+            "type": "integer",
+            "format": "int32",
+            "example": 1001,
+            "minimum": 0
+          },
+          "erpLicenceNo": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0,
+            "example": 784512
+          },
+          "syncId": {
+            "type": "string",
+            "maxLength": 36
+          },
+          "branch": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "contactPerson": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "email": {
+            "type": "string",
+            "maxLength": 120,
+            "format": "email"
+          },
+          "businessType": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "lat": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90
+          },
+          "lng": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180
+          },
+          "paymentValidity": {
+            "type": "string",
+            "format": "date"
+          },
+          "isActive": {
+            "type": "boolean"
+          }
+        }
+      },
+      "Item": {
+        "type": "object",
+        "properties": {
+          "erpId": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647,
+            "description": "The item's own ID in your ERP. Needed when several items share an itemCode; 0 means none"
+          },
+          "itemCode": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "The item's code in your ERP"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "Needed for a new item"
+          },
+          "pack": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "company": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "salt": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "mrp": {
+            "type": "number",
+            "minimum": 0,
+            "description": "0 counts as not sent"
+          },
+          "ptr": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Rate to the retailer, without GST. 0 counts as not sent"
+          },
+          "gstPercent": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "hsn": {
+            "type": "string",
+            "maxLength": 12
+          },
+          "barcode": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "stock": {
+            "type": "number",
+            "description": "Quantity in hand now. Below 0 is saved as 0"
+          },
+          "isActive": {
+            "type": "boolean",
+            "description": "false hides the item from chemists"
+          }
+        },
+        "description": "erpId or itemCode is required; a new item needs itemCode and name"
+      },
+      "ItemsRequest": {
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1000,
+            "items": {
+              "$ref": "#/components/schemas/Item"
+            }
+          },
+          "updatedAt": {
+            "type": "string",
+            "description": "When the ERP read the stock, as 2026-12-24T15:30:00+05:30. Without a zone: Indian time"
+          }
+        }
+      },
+      "ItemsResult": {
+        "type": "object",
+        "properties": {
+          "received": {
+            "type": "integer"
+          },
+          "added": {
+            "type": "integer"
+          },
+          "updated": {
+            "type": "integer"
+          },
+          "failed": {
+            "type": "integer"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "row": {
+                  "type": "integer",
+                  "description": "Counts from 0"
+                },
+                "erpId": {
+                  "type": "integer"
+                },
+                "itemCode": {
+                  "type": "string"
+                },
+                "code": {
+                  "type": "string"
+                },
+                "detail": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "StockRequest": {
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "updatedAt": {
+            "type": "string",
+            "description": "When the ERP read the stock, as 2026-12-24T15:30:00+05:30. Without a zone: Indian time"
+          },
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 5000,
+            "items": {
+              "type": "object",
+              "required": [
+                "stock"
+              ],
+              "properties": {
+                "erpId": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 2147483647,
+                  "description": "The item's own ID in your ERP. Needed when several items share an itemCode; 0 means none"
+                },
+                "itemCode": {
+                  "type": "string",
+                  "maxLength": 40,
+                  "description": "The item's code in your ERP"
+                },
+                "stock": {
+                  "type": "number",
+                  "description": "Quantity in hand now. Below 0 is saved as 0"
+                }
+              },
+              "description": "erpId or itemCode is required"
+            }
+          }
+        }
+      },
+      "StockResult": {
+        "type": "object",
+        "properties": {
+          "received": {
+            "type": "integer"
+          },
+          "updated": {
+            "type": "integer"
+          },
+          "skipped": {
+            "type": "integer",
+            "description": "A newer stock was already saved"
+          },
+          "failed": {
+            "type": "integer"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "row": {
+                  "type": "integer",
+                  "description": "Counts from 0"
+                },
+                "erpId": {
+                  "type": "integer"
+                },
+                "itemCode": {
+                  "type": "string"
+                },
+                "code": {
+                  "type": "string"
+                },
+                "detail": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "ItemPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "erpId": {
+                  "type": "integer"
+                },
+                "itemCode": {
+                  "type": "string",
+                  "maxLength": 40,
+                  "description": "The item's code in your ERP"
+                },
+                "name": {
+                  "type": "string",
+                  "maxLength": 200,
+                  "description": "Needed for a new item"
+                },
+                "pack": {
+                  "type": "string",
+                  "maxLength": 40
+                },
+                "company": {
+                  "type": "string",
+                  "maxLength": 120
+                },
+                "salt": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "mrp": {
+                  "type": "number",
+                  "minimum": 0,
+                  "description": "0 counts as not sent"
+                },
+                "ptr": {
+                  "type": "number",
+                  "minimum": 0,
+                  "description": "Rate to the retailer, without GST. 0 counts as not sent"
+                },
+                "gstPercent": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 100
+                },
+                "hsn": {
+                  "type": "string",
+                  "maxLength": 12
+                },
+                "barcode": {
+                  "type": "string",
+                  "maxLength": 40
+                },
+                "stock": {
+                  "type": "number",
+                  "description": "Quantity in hand now. Below 0 is saved as 0"
+                },
+                "isActive": {
+                  "type": "boolean",
+                  "description": "false hides the item from chemists"
+                },
+                "updatedAt": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              }
+            }
+          },
+          "next": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}
