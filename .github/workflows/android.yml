@@ -46,11 +46,28 @@ jobs:
         env:
           GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
         run: |
-          if [ -n "$GOOGLE_SERVICES_JSON" ]; then
-            printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json
-          else
-            echo "::notice::No GOOGLE_SERVICES_JSON secret, so this build has no push notifications."
-          fi
+          python3 - <<'PY'
+          import json, os, sys
+          def stop(why):
+              print("::error title=GOOGLE_SERVICES_JSON secret::" + why)
+              open(os.environ["GITHUB_STEP_SUMMARY"], "a").write("## Build stopped: the GOOGLE_SERVICES_JSON secret\n" + why + "\n")
+              sys.exit(1)
+          text = os.environ.get("GOOGLE_SERVICES_JSON", "").strip().lstrip("\ufeff")
+          if not text:
+              print("::notice::No GOOGLE_SERVICES_JSON secret, so this build has no push notifications.")
+              sys.exit(0)
+          try: data = json.loads(text)
+          except ValueError: stop("It is not complete JSON. Open google-services.json in Notepad, select all, copy, and paste the full text into the secret again.")
+          if not isinstance(data, dict): stop("It is not a google-services.json file.")
+          if data.get("type") == "service_account":
+              stop("This is the private server key, which belongs in the admin panel under Notifications. The secret needs google-services.json: Firebase, Project settings, General, Your apps.")
+          if "project_info" not in data: stop("It is not google-services.json. Download it from Firebase, Project settings, General, Your apps.")
+          names = [c.get("client_info", {}).get("android_client_info", {}).get("package_name") for c in data.get("client", [])]
+          if "in.pharmaconnect.app" not in names:
+              stop("It is for the app " + ", ".join(map(str, names)) + ". Add an Android app with the package name in.pharmaconnect.app in Firebase and use its file.")
+          open("app/google-services.json", "w").write(text)
+          print("Firebase file is right.")
+          PY
 
       # The same test key every time, so a new test APK installs over the old one.
       - name: Test signing key
@@ -61,12 +78,13 @@ jobs:
 
       - name: Build the test APK
         working-directory: mobile/android
+        shell: bash
         run: |
           mkdir -p ~/.android
           [ -f ~/.android/debug.keystore ] || keytool -genkeypair -keystore ~/.android/debug.keystore -storepass android -keypass android \
             -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
           chmod +x gradlew
-          ./gradlew assembleDebug -PbuildNumber=${{ github.run_number }} --no-daemon --stacktrace
+          ./gradlew assembleDebug -PbuildNumber=${{ github.run_number }} --no-daemon --stacktrace 2>&1 | tee "$RUNNER_TEMP/build.log"
           cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/PharmaConnect-test-${{ github.run_number }}.apk"
 
       - uses: actions/upload-artifact@v4
@@ -78,15 +96,31 @@ jobs:
       - name: Build the signed release (only if the signing secrets are set)
         if: env.SIGNED == 'true'
         working-directory: mobile/android
+        shell: bash
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
         run: |
           printf '%s' "$KEYSTORE_BASE64" | base64 -d > pharmaconnect.jks
           printf 'storeFile=pharmaconnect.jks\nstorePassword=%s\nkeyAlias=pharmaconnect\nkeyPassword=%s\n' "$KEYSTORE_PASSWORD" "$KEYSTORE_PASSWORD" > keystore.properties
-          ./gradlew bundleRelease assembleRelease -PbuildNumber=${{ github.run_number }} --no-daemon --stacktrace
+          ./gradlew bundleRelease assembleRelease -PbuildNumber=${{ github.run_number }} --no-daemon --stacktrace 2>&1 | tee "$RUNNER_TEMP/build.log"
           cp app/build/outputs/bundle/release/app-release.aab "$GITHUB_WORKSPACE/PharmaConnect-playstore-${{ github.run_number }}.aab"
           cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/PharmaConnect-release-${{ github.run_number }}.apk"
+
+      # The few lines that matter, on the first page of the failed run.
+      - name: Why did it fail?
+        if: failure()
+        shell: bash
+        run: |
+          log="$RUNNER_TEMP/build.log"
+          [ -f "$log" ] || exit 0
+          {
+            echo "## Copy this and send it"
+            echo '```'
+            grep -nE -A3 "error:|^e: |ERROR:|AAPT:|Manifest merger failed|Could not (find|resolve)|OutOfMemory|heap space" "$log" | head -60 || true
+            sed -n '/^\* What went wrong:/,/^\* Try:/p' "$log" | head -40
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Delete the signing files
         if: always()
